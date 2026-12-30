@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XunSense 视觉提示词 V3.1。Python 3.8+，只用标准库。
+"""XunSense 视觉提示词 V3.2。Python 3.8+，只用标准库。
 运行 python3 portrait_prompt.py 启动本地服务并在浏览器中打开编辑器。
 支持参数：--host 127.0.0.1 --port 8765 --no-browser
 运行 python3 portrait_prompt.py --export portrait_prompt.html 可生成独立网页版。
@@ -2183,9 +2183,9 @@ section .edit{font:15px/1.6 Georgia,"PingFang SC",serif;margin-top:6px;min-heigh
 #extra{margin-top:8px;font-size:14px}#notice{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#143c34;color:white;border-radius:12px;padding:12px 18px;z-index:60;box-shadow:0 4px 16px #143c3422}
 #notice:empty{display:none}.manual{color:#a0522b;font-size:12px}.bottom .row{margin-left:auto}.bottom button{font-size:13px}
 .tab-badge{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--pale);color:var(--teal);font-weight:500}
-#jump{display:none} [hidden]{display:none!important}
+#preview,#compactTabs{display:none} [hidden]{display:none!important}
 @media(max-width:1000px){.layout{gap:13px;grid-template-columns:1fr 1fr}.fields{padding:0 14px 16px;gap:12px}.tabs-bar{padding:0 14px 12px}.tab-note{margin:0 14px 10px}.paper{padding:0 16px 15px}.bottom small{display:none}}
-@media(max-width:810px){.layout{display:block}.output{position:relative;top:0;height:auto;min-height:0;margin-top:18px}.paper{overflow:visible}.quick{gap:7px}#jump{display:block;margin-left:auto}.quick button{padding:6px 10px}.wrap{width:94%}nav{gap:4px}header .bar{padding:12px 0}.top,.bottom{padding:14px}.brand{font-size:16px}main{padding-top:14px}summary{padding:14px}.bottom .row{margin:0;width:100%}.primary{flex:1}.quick .row{order:4;width:100%}}
+@media(max-width:810px){.layout{display:block}.output{position:relative;top:0;height:auto;min-height:0;margin-top:18px}.paper{overflow:visible}.quick{gap:7px}.quick button{padding:6px 10px}.wrap{width:94%}nav{gap:4px}header .bar{padding:12px 0}.top,.bottom{padding:14px}.brand{font-size:16px}main{padding-top:14px}summary{padding:14px}.bottom .row{margin:0;width:100%}.primary{flex:1}.quick .row{order:4;width:100%}}
 @media(max-width:470px){nav{width:100%;justify-content:space-between}nav button{padding:6px 10px}.fields{gap:10px}.combo-input{font-size:13px}.top .row{gap:6px}}
 .library{background:#e5f0eb;border:1px solid #d7e6df;border-radius:14px;padding:13px 16px;margin-bottom:12px}
 .library strong{display:block;margin-bottom:1px}.library button{font-size:13px;padding:8px 12px}
@@ -2207,18 +2207,61 @@ section .edit{font:15px/1.6 Georgia,"PingFang SC",serif;margin-top:6px;min-heigh
 #storage{display:block;font-size:11px;color:var(--teal)}
 #storage.error{font-size:13px;color:#a43624;max-width:360px}
 .quick strong{cursor:help}
+.confirm{color:var(--ink);border:1px solid var(--line);background:var(--paper);width:min(390px,92vw);border-radius:15px;padding:18px}
+.confirm::backdrop{background:#11292260}.confirm p{margin:0 0 15px;white-space:pre-line;overflow-wrap:anywhere}
+.confirm .row{justify-content:flex-end}
+@media(min-width:811px){.output.expanded{height:auto;position:relative;top:0}}
+@media(max-width:810px){
+  html{scroll-padding:56px 0 calc(80px + env(safe-area-inset-bottom))}
+  main.wrap{padding:0 0 calc(82px + env(safe-area-inset-bottom))}
+  #compactTabs{display:flex;position:sticky;top:0;z-index:45;background:#f3f5f1;padding:8px 0;margin-bottom:6px;gap:4px}
+  #compactTabs button{min-width:0;padding:7px 2px;font-size:clamp(11px,3.6vw,13px)}
+  #subjectModule .tabs-bar,#expand,.bottom #status{display:none}
+  .output{position:fixed;inset:auto 0 0;z-index:50;max-height:78vh;max-height:78dvh;
+    margin:0;border-radius:15px 15px 0 0;box-shadow:0 -4px 20px #15382f14}
+  .output:not(.preview-open) :is(.top,.paper,#txt){display:none}
+  .output:not(.preview-open) .bottom{border-top:none}
+  .output .paper{overflow:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:0}
+  .top{padding:10px 14px}.top h1{font-size:15px}
+  .bottom{padding:9px 3% calc(9px + env(safe-area-inset-bottom))}
+  .bottom .row{flex-wrap:nowrap;gap:6px}.bottom button{padding:9px 10px}
+  #preview{display:block;color:var(--teal);background:var(--pale);min-width:26%}
+  #notice{bottom:calc(68px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;overflow-wrap:anywhere;pointer-events:none}
+  .combo-menu{max-height:min(230px,36vh);min-width:0}
+  .combo-menu.above{top:auto;bottom:calc(100% + 4px)}
+  .quick{margin-bottom:12px}.library{gap:6px;padding:10px 12px}
+  summary{gap:8px;font-size:14px;padding:12px}
+  #results .match-body{overflow-wrap:anywhere}
+}
+@media(max-width:540px){
+  .fields{grid-template-columns:minmax(0,1fr);gap:9px;padding:0 12px 12px}
+  .combo{margin-top:3px}.combo-input{padding-block:7px}
+  .wrap{width:95%}.brand{font-size:15px;gap:6px}.brand svg{width:24px;height:24px}
+  .brand b{font-size:12px;padding-left:8px;letter-spacing:0}
+  header .bar{padding:9px 0;gap:8px}nav{width:100%;justify-content:space-between}
+  nav button,.lang-switch button{padding:6px 8px;font-size:12px}
+  .quick .row{gap:5px}.quick button{font-size:12px;padding:5px 9px}
+  .quick{justify-content:space-between}.quick .pill{width:145px}
+  .library button{padding:6px 9px;font-size:12px}.library .row{width:100%}
+  .library strong{display:inline;margin-right:8px;font-size:13px}.library small{font-size:11px}
+  #shelf .filters .combo{min-width:0;flex-basis:40%}
+  .bottom button{padding:9px 7px;font-size:12px}
+  .paper{padding:0 12px 12px}section .text{font-size:14px}
+}
+@media(max-width:340px){.bottom #copy svg,summary small{display:none}.bottom button{padding-inline:5px}}
 </style></head>
 <body>
 <header><div class="wrap bar">
-<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><path id="blade" d="M 10 3.35 L 19.2 10.5 L 28.95 10.5 M 23.9 4.5 L 22.35 16 L 27.3 24.2 M 30 16 L 19.2 21.5 L 14.4 29.9 M 22 28.65 L 12.8 21.5 L 3.05 21.5 M 8.1 27.5 L 9.65 16 L 4.7 7.8 M 2 16 L 12.8 10.5 L 17.6 2.1"/></svg>XunSense<b id="brandSub">视觉提示词 · V3.1</b></div>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><path id="blade" d="M 10 3.35 L 19.2 10.5 L 28.95 10.5 M 23.9 4.5 L 22.35 16 L 27.3 24.2 M 30 16 L 19.2 21.5 L 14.4 29.9 M 22 28.65 L 12.8 21.5 L 3.05 21.5 M 8.1 27.5 L 9.65 16 L 4.7 7.8 M 2 16 L 12.8 10.5 L 17.6 2.1"/></svg>XunSense<b id="brandSub">视觉提示词 · V3.2</b></div>
 <nav>
 <div class="lang-switch" role="group" aria-label="Language"><button id="langZh" type="button" aria-pressed="true">中文</button><button id="langEn" type="button" aria-pressed="false">EN</button></div>
 <button class="flat" id="reset">重置当前</button><button id="save">导出方案 JSON</button></nav>
 </div></header>
 <main class="wrap">
+<div id="compactTabs" class="tabs-bar" role="tablist"></div>
 <div class="quick"><strong id="presetsTitle">镜头预设</strong><div id="presets" class="row"></div>
 <div class="combo inline" id="presetCombo"><input id="otherPresetsInput" class="combo-input pill" type="text" autocomplete="off" placeholder="更多预设" aria-label="更多预设"><div id="otherPresetsMenu" class="combo-menu" hidden></div></div>
-<button class="flat" id="jump">查看提示词 ↓</button></div>
+</div>
 <div class="layout">
 <div><div class="library bar"><div><strong id="libTitle">中文词库</strong><small id="stats"></small><small id="storage" role="status"></small></div><div class="row"><button id="browse"></button><button id="find" class="primary">搜索全部</button></div></div>
 <div id="groups"></div><div class="hint" id="tip"></div>
@@ -2230,7 +2273,7 @@ section .edit{font:15px/1.6 Georgia,"PingFang SC",serif;margin-top:6px;min-heigh
 <div class="output" id="output">
 <div class="bar top"><div class="row"><h1 id="outTitle">中文提示词</h1><span id="tabBadge" class="tab-badge">人物</span><small id="count"></small></div><button id="expand" class="flat">展开全文</button></div>
 <div class="paper" id="paper"></div>
-<div class="bar bottom"><small id="status">随选项实时更新</small><div class="row"><button id="txt">导出 TXT</button><button id="copy" class="primary"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M4 14H3V2h10v1"/></svg><span id="copyText">复制提示词</span></button></div></div>
+<div class="bar bottom"><small id="status">随选项实时更新</small><div class="row"><button id="preview" aria-controls="paper" aria-expanded="false">预览</button><button id="txt">导出 TXT</button><button id="copy" class="primary"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M4 14H3V2h10v1"/></svg><span id="copyText">复制提示词</span></button></div></div>
 </div></div></main>
 <div id="notice" role="status"></div>
 <dialog id="shelf" aria-label="词库">
@@ -2254,7 +2297,7 @@ const BASE_MODULES = [
 const SUBJECT_TABS = [
   {
     id: 'person', zh: '人物', en: 'Person',
-    noteZh: '当前主体为「人物」（已合并外貌神态与服装姿势），右侧提示词仅读取当前标签页。',
+    noteZh: '当前主体为「人物」（已合并外貌神态与服装姿势），提示词仅读取当前标签页。',
     noteEn: 'Active subject: Person (appearance, expression, wardrobe & pose merged). Prompt reads this tab only.',
     sections: [
       { zh: '外貌与神态', en: 'Appearance & Expression', fields: rawGroups[1][1] },
@@ -2263,19 +2306,19 @@ const SUBJECT_TABS = [
   },
   {
     id: 'animal', zh: '动物', en: 'Animal',
-    noteZh: '当前主体为「动物」，右侧提示词仅读取动物主体及上方 01-03 通用设置。',
+    noteZh: '当前主体为「动物」，提示词仅读取动物主体及上方 01-03 通用设置。',
     noteEn: 'Active subject: Animal. Prompt reads Animal fields plus modules 01–03 only.',
     sections: [{ zh: '', en: '', fields: extraTabs.animal }]
   },
   {
     id: 'object', zh: '物品', en: 'Object',
-    noteZh: '当前主体为「物品」，右侧提示词仅读取物品静物主体及上方 01-03 通用设置。',
+    noteZh: '当前主体为「物品」，提示词仅读取物品静物主体及上方 01-03 通用设置。',
     noteEn: 'Active subject: Object. Prompt reads Object fields plus modules 01–03 only.',
     sections: [{ zh: '', en: '', fields: extraTabs.object }]
   },
   {
     id: 'scenery', zh: '场景', en: 'Scenery',
-    noteZh: '当前主体为「场景」（纯风光/建筑/空间），右侧提示词仅读取场景主体及上方 01-03 通用设置。',
+    noteZh: '当前主体为「场景」（纯风光/建筑/空间），提示词仅读取场景主体及上方 01-03 通用设置。',
     noteEn: 'Active subject: Scenery (landscape/architecture/space). Prompt reads Scenery fields plus modules 01–03 only.',
     sections: [{ zh: '', en: '', fields: extraTabs.scenery }]
   }
@@ -2398,8 +2441,8 @@ const CAMERA_TIPS = {
 };
 const UI = {
   zh: {
-    docTitle:'视觉提示词 · XunSense', brandSub:'视觉提示词 · V3.1', reset:'重置当前', save:'导出方案 JSON',
-    presetsTitle:'镜头预设', morePresets:'更多预设', jump:'查看提示词 ↓', libTitle:'中文词库',
+    docTitle:'视觉提示词 · XunSense', brandSub:'视觉提示词 · V3.2', reset:'重置当前', save:'导出方案 JSON',
+    presetsTitle:'镜头预设', morePresets:'更多预设', preview:'预览',hidePreview:'收起', libTitle:'中文词库',
     browse:n=>'场景分类 · '+n, find:'搜索全部', extraSummary:'补充要求', extraLabel:'在末尾追加补充内容',
     extraPlaceholder:'例如：保留参考图五官特征，画面通透自然。',
     footerHint:'中英文词库独立保存。切换语言会清空手改段落，缺少对应词条的选项将变为「不指定」。',
@@ -2424,8 +2467,8 @@ const UI = {
     sourceBuiltin:'内置', sourceCustom:'自定义', extraHeading:'补充要求'
   },
   en: {
-    docTitle:'Visual Prompt · XunSense', brandSub:'Visual Prompt · V3.1', reset:'Reset', save:'Export JSON',
-    presetsTitle:'Camera Presets', morePresets:'More Presets', jump:'View Prompt ↓', libTitle:'English Vocabulary',
+    docTitle:'Visual Prompt · XunSense', brandSub:'Visual Prompt · V3.2', reset:'Reset', save:'Export JSON',
+    presetsTitle:'Camera Presets', morePresets:'More Presets', preview:'Preview',hidePreview:'Hide', libTitle:'English Vocabulary',
     browse:n=>'Scenes · '+n, find:'Search All', extraSummary:'Additional Notes', extraLabel:'Append custom notes at the end',
     extraPlaceholder:'e.g. Keep the same face as the reference image.',
     footerHint:'Vocabularies are separate. Switching languages clears paragraph edits and sets unmatched selections to Unspecified.',
@@ -2467,7 +2510,7 @@ const $ = id => document.getElementById(id);
 const initial = () => ({...Object.fromEntries(Object.keys(fields).map(k=>[k,0])),...presets['自然写实']});
 const LOCAL_KEY = 'xunsense_custom_vocab_v1';
 const LANG_KEY = 'xunsense_ui_lang_v1';
-const HAS_API = location.protocol === 'http:' || location.protocol === 'https:';
+const HAS_API = __HAS_API__;
 
 let lang='zh';
 try{if(localStorage.getItem(LANG_KEY)==='en')lang='en';}catch{}
@@ -2579,9 +2622,11 @@ function appendCustomLocal(item){
   return idx;
 }
 
-let vocabReady=false, writing=false;
+let vocabReady=false, writing=false, temporaryVocab=false;
 function storeNotice(failure=''){
   const el=$('storage');
+  if(!failure && temporaryVocab) failure=lang==='zh'?
+    '浏览器存储受限，新词条仅在本次打开期间有效。':'Storage blocked. New terms last only until you close or reload this page.';
   el.textContent=failure || (lang==='zh'?
      (HAS_API?'词库已连接 · 本机文件':'离线词库 · 当前浏览器'):
      (HAS_API?'Connected · local file':'Offline · browser storage'));
@@ -2602,12 +2647,21 @@ function validTerm(item){
     typeof item.text==='string' && item.text.trim() && typeof item.id==='string' && item.id;
 }
 function storageError(){
-  storeNotice(lang==='zh'?'词库读取失败，已暂停写入。检查服务和词库文件后刷新。':
-    'Vocabulary unavailable. Writes paused. Check the service and file, then reload.');
+  storeNotice(HAS_API ?
+    (lang==='zh'?'词库读取失败，已暂停写入。请检查服务和词库文件。':'Writes paused. Check the service and vocabulary file.') :
+    (lang==='zh'?'浏览器词库数据异常，已暂停写入。':'Invalid browser vocabulary. Writes paused.'));
 }
 async function loadCustomVocab(){
   try{
-    const rows=HAS_API?(await requestVocab('GET')).items:JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]');
+    let rows;
+    if(HAS_API){
+      rows=(await requestVocab('GET')).items;
+    }else{
+      // Embedded pages may lack storage access. Never overwrite unreadable or invalid data.
+      let saved;
+      try{ saved=localStorage.getItem(LOCAL_KEY); }catch{ temporaryVocab=true; }
+      rows=JSON.parse(saved ?? '[]');
+    }
     if(!Array.isArray(rows)||!rows.every(validTerm))throw Error('Invalid vocabulary');
     rows.forEach(appendCustomLocal);
     vocabReady=true;
@@ -2623,7 +2677,9 @@ async function writeTerm(task){
     await task();
     storeNotice();
   }catch{
-    const msg=lang==='zh'?'词库写入未确认，请检查存储或服务，刷新后核对。':'Write not confirmed. Check storage or the service and reload.';
+    const msg=HAS_API ?
+      (lang==='zh'?'词库写入未确认，请检查服务后刷新。':'Write not confirmed. Check the service and reload.') :
+      (lang==='zh'?'保存失败，请检查浏览器存储权限和剩余空间。':'Save failed. Check browser storage permissions and space.');
     storeNotice(msg);notify(msg);
   }finally{writing=false;}
 }
@@ -2640,23 +2696,24 @@ async function addCustomOption(k, targetLang, rawText){
       if(!validTerm(item)||item.field!==k||item.lang!==targetLang)throw Error('Invalid response');
     }else{
       item={id:'c_'+Date.now()+'_'+Math.random().toString(36).slice(2),field:k,lang:targetLang,text};
-      localStorage.setItem(LOCAL_KEY,JSON.stringify([...localRows(),item]));
+      if(!temporaryVocab)localStorage.setItem(LOCAL_KEY,JSON.stringify([...localRows(),item]));
     }
     const idx=appendCustomLocal(item);
     updateStatsAndScope();
-    const selected=lang===targetLang&&activeTab===tab&&before===state[k]&&draft===null&&change(k,idx);
+    const selected=lang===targetLang&&activeTab===tab&&before===state[k]&&draft===null&&await change(k,idx);
+    if(temporaryVocab){notify($('storage').textContent);return;}
     notify(selected?T('addedTerm',text):(lang==='zh'?'词条已保存，未更改当前选择。':'Saved without changing selection.'));
   });
 }
 async function deleteCustomOption(k, idx){
   const info=getCustomInfo(k,idx);
-  if(!info||!ready()||!confirm(T('confirmDelete',info.text)))return;
+  if(!info||!ready()||!(await askUser(T('confirmDelete',info.text))))return;
   closeAnyCombo();
   await writeTerm(async()=>{
     if(HAS_API){
       const data=await requestVocab('DELETE',{id:info.id});
       if(data.ok!==true)throw Error('Not deleted');
-    }else{
+    }else if(!temporaryVocab){
       localStorage.setItem(LOCAL_KEY,JSON.stringify(localRows().filter(item=>item.id!==info.id)));
     }
     closeAnyCombo();
@@ -3121,8 +3178,8 @@ function renderPaper(){
     header.append(node('h2', title + (lang === 'zh' ? '：' : ':')), actions);
     section.append(header); paper.append(section);
     if(title in overrides){
-      actions.append(node('span', T('manualTag'), 'manual'), button(T('restore'), () => {
-        if(ready()&&confirm(T('confirmRestore'))){ delete overrides[title]; refresh(); }
+      actions.append(node('span', T('manualTag'), 'manual'), button(T('restore'), async () => {
+        if(ready()&&await askUser(T('confirmRestore'))){ delete overrides[title]; refresh(); }
       }));
     }
     if(draft === i){
@@ -3138,13 +3195,27 @@ function renderPaper(){
     } else {
       if(i < baseLen) actions.append(button(T('edit'), () => {
         if(!ready()) return;
-        draft = i; renderPaper();
+        draft = i; previewOpen=true; updatePreview(); renderPaper();
         $('paper').querySelector('textarea').scrollIntoView({ block: 'nearest' });
       }));
       section.append(node('div', part, 'text'));
     }
   });
   paper.scrollTop = scroll; counts();
+}
+
+// Page dialogs work in embedded views where native confirm dialogs are disabled.
+function askUser(message){
+  const modal=node('dialog',undefined,'confirm'), actions=node('div',undefined,'row');
+  modal.setAttribute('aria-label',message);
+  actions.append(button(T('cancel'),()=>modal.close()),
+    button(lang==='zh'?'确定':'Confirm',()=>modal.close('yes'),'primary'));
+  modal.append(node('p',message),actions);
+  document.body.append(modal);
+  return new Promise(resolve=>{
+    modal.onclose=()=>{modal.remove();resolve(modal.returnValue==='yes');};
+    modal.showModal();
+  });
 }
 
 function ready(){
@@ -3187,6 +3258,7 @@ function registerAuxCombo(id, inputEl, menuEl, getOptions, getValue, onSelect){
     c.activeIdx = c.items.length ? 0 : -1;
     c.items.forEach((it, idx) => it.el.classList.toggle('active', idx === c.activeIdx));
     menuEl.hidden = false;
+    positionMenu(inputEl,menuEl);
   };
   auxCombos[id].close = close;
   auxCombos[id].sync = () => {
@@ -3235,6 +3307,12 @@ function closeCombo(k){
   if(openCombo === k) openCombo = null;
 }
 
+function positionMenu(input,menu){
+  if(!$('preview').offsetWidth||input.closest('dialog'))return;
+  if(previewOpen && draft===null){previewOpen=false;updatePreview();}
+  const rect=input.getBoundingClientRect(), room=$('output').getBoundingClientRect().top-rect.bottom;
+  menu.classList.toggle('above',room<menu.offsetHeight+6 && rect.top-56>room);
+}
 function renderComboMenu(k, queryStr){
   const c = combos[k];
   const q = queryStr.trim();
@@ -3278,6 +3356,7 @@ function renderComboMenu(k, queryStr){
   c.activeIdx = canAdd && shown.length ? 1 : (c.items.length ? 0 : -1);
   highlightComboItem(k);
   c.menu.hidden = false;
+  positionMenu(c.input,c.menu);
 }
 
 function highlightComboItem(k){
@@ -3318,21 +3397,26 @@ function switchTab(tabId){
 function matchesPreset(p){
   return Object.keys(p).every(k=>p[k]===state[k]);
 }
-function changeMany(patch){
+async function changeMany(patch){
   if(!ready())return false;
   const previous=state, old=new Map(generateSections());
   state={...state,...patch};
   const next=new Map(generateSections());
   const stale=Object.keys(overrides).filter(key=>old.get(key)!==next.get(key));
-  if(stale.length&&!confirm(T('confirmStale',stale.join(lang==='zh'?'、':', ')))){
-    state=previous;refresh();return false;
+  if(stale.length){
+    const proposed=state;
+    state=previous;
+    if(!(await askUser(T('confirmStale',stale.join(lang==='zh'?'、':', '))))){
+      refresh();return false;
+    }
+    state=proposed;
   }
   stale.forEach(key=>delete overrides[key]);
   refresh();return true;
 }
 function change(k,index){return changeMany({[k]:index});}
-function resetActive(){
-  if(!ready()||!confirm(T('confirmReplace')))return;
+async function resetActive(){
+  if(!ready()||!(await askUser(T('confirmReplace'))))return;
   const base=initial();
   for(const k of Object.keys(state))if(!fieldTabMap[k]||fieldTabMap[k]===activeTab)state[k]=base[k];
   overrides={};manualByTab.delete(activeTab);extra='';notes.delete(notesKey());
@@ -3469,10 +3553,10 @@ function displayMatches(){
     while(cursor < pageEnd){
       const r = rows[cursor++];
       const item = node('div', undefined, 'match');
-      const body = button('', () => {
+      const body = button('', async () => {
         shelf.close();
         if(fieldTabMap[r.key] && fieldTabMap[r.key] !== activeTab) switchTab(fieldTabMap[r.key]);
-        change(r.key, r.index);
+        if(!await change(r.key, r.index))return;
         const inp = combos[r.key].input;
         inp.closest('details').open = true;
         inp.focus({ preventScroll: true });
@@ -3584,14 +3668,21 @@ BASE_MODULES.forEach((mod, i) => {
 
   const tabsBar = node('div', undefined, 'tabs-bar');
   tabsBar.setAttribute('role', 'tablist');
-  SUBJECT_TABS.forEach(tab => {
+  for(const bar of [tabsBar, $('compactTabs')]) SUBJECT_TABS.forEach(tab => {
     const btn = node('button', tab.zh, 'tab-btn');
     btn.type = 'button';
     btn.dataset.tab = tab.id;
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', String(tab.id === activeTab));
-    btn.onclick = () => switchTab(tab.id);
-    tabsBar.append(btn);
+    btn.onclick = () => {
+      if(!ready())return;
+      switchTab(tab.id);
+      if(bar === $('compactTabs')){
+        details.open=true;
+        details.scrollIntoView({block:'start'});
+      }
+    };
+    bar.append(btn);
   });
   details.append(tabsBar);
 
@@ -3686,7 +3777,8 @@ function applyLanguage(newLang){
   $('save').textContent = T('save');
   $('presetsTitle').textContent = T('presetsTitle');
   $('presetsTitle').title=lang==='zh'?'只调整 01 画面与构图和 03 镜头与色彩':'Only updates framing, lens and color';
-  $('jump').textContent = T('jump');
+  $('compactTabs').setAttribute('aria-label',T('subjectModule'));
+  updatePreview();
   $('libTitle').textContent = T('libTitle');
   $('find').textContent = T('find');
   $('extraSummary').textContent = T('extraSummary');
@@ -3742,12 +3834,28 @@ $('done').onclick = () => shelf.close();
 query.oninput = displayMatches;
 $('extra').oninput = () => { extra = $('extra').value; if(draft === null) refresh(); else counts(); };
 $('reset').onclick = resetActive;
-$('jump').onclick = () => $('output').scrollIntoView({ behavior: 'smooth' });
+let previewOpen=false;
+function updatePreview(){
+  $('output').classList.toggle('preview-open',previewOpen);
+  $('preview').textContent=T(previewOpen?'hidePreview':'preview');
+  $('preview').setAttribute('aria-expanded',String(previewOpen));
+}
+function togglePreview(){
+  if(previewOpen && !ready())return;
+  closeAnyCombo();
+  previewOpen=!previewOpen;
+  updatePreview();
+}
+$('preview').onclick=togglePreview;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !document.querySelector('dialog[open]') && previewOpen && !shelf.open && !openCombo && $('preview').offsetWidth){
+    togglePreview();
+    if(!previewOpen)$('preview').focus();
+  }
+});
 $('expand').onclick = () => {
   expanded = !expanded;
-  $('output').style.height = expanded ? 'auto' : '';
-  $('output').style.position = expanded ? 'relative' : '';
-  $('output').style.top = expanded ? '0' : '';
+  $('output').classList.toggle('expanded',expanded);
   $('expand').textContent = expanded ? T('collapse') : T('expand');
 };
 function download(text, type, ext){
@@ -3766,7 +3874,7 @@ function exportPlan(){
       source:custom?'custom':'builtin',...(custom?{id:custom.id}:{})};
   }
   const presetName=Object.keys(presets).find(n=>matchesPreset(presets[n]));
-  return {format:'xunsense-prompt-3.1',language:lang,activeTab,subject:tabLabel(activeTab),
+  return {format:'xunsense-prompt-3.2',language:lang,activeTab,subject:tabLabel(activeTab),
     preset:presetName?presetLabel(presetName):null,selections,
     sections:contentSections().map(([title,text])=>({title,text,edited:title in overrides})),
     extra,prompt:promptText()};
@@ -3800,15 +3908,15 @@ $('copy').onclick = async () => {
 </script></body></html>"""
 
 
-def build_html():
-    """生成数据内嵌的编辑器页面。"""
+def build_html(*, has_api: bool = False):
+    """独立页面使用浏览器词库，只有本地服务显式启用文件接口。"""
     sizes = {key: len(options) for _, rows in GROUPS for key, _, options in rows}
     for preset in PRESETS.values():
         for key, value in preset.items():
             if key not in sizes or not 0 <= value < sizes[key]:
                 raise ValueError(f"预设选项无效 {key}={value}")
     data = json.dumps([GROUPS, EXTRA_TABS, PRESETS, TAGS, ART_START, PRESET_EN], ensure_ascii=False).replace("<", r"\u003c")
-    return PAGE.replace("__DATA__", data)
+    return PAGE.replace("__HAS_API__", json.dumps(has_api)).replace("__DATA__", data)
 
 
 class VocabStore:
@@ -3935,7 +4043,7 @@ def make_handler(html_bytes: bytes, store: VocabStore):
                 except (ValueError, OSError):
                     self._send_json(500, {"error": "Vocabulary unavailable. Check the data file and backup."})
             elif path == "/api/health":
-                self._send_json(200, {"status": "ok", "version": "3.1"})
+                self._send_json(200, {"status": "ok", "version": "3.2"})
             else:
                 self.send_error(404)
 
@@ -3970,7 +4078,7 @@ def make_handler(html_bytes: bytes, store: VocabStore):
 
 
 def start_server(host: str, port: int, data_file: Path, open_browser: bool):
-    html_bytes = build_html().encode("utf-8")
+    html_bytes = build_html(has_api=True).encode("utf-8")
     store = VocabStore(data_file)
     handler = make_handler(html_bytes, store)
     server = None
@@ -3990,7 +4098,7 @@ def start_server(host: str, port: int, data_file: Path, open_browser: bool):
     url = f"http://{display_host}:{chosen_port}"
     if port and chosen_port != port:
         print(f"端口 {port} 已占用，改用 {chosen_port}。请在新页面中编辑词库。")
-    print(f"XunSense 视觉提示词 V3.1 已启动 {url}")
+    print(f"XunSense 视觉提示词 V3.2 已启动 {url}")
     print(f"自定义词库文件: {data_file}")
     print("按 Ctrl+C 停止服务")
     if open_browser:
