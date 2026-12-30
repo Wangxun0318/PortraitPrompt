@@ -1,0 +1,15 @@
+# Local experiments and comparison gallery
+/case[0-9]*/
+/compare.html
+/PortraitPrompt-preview.*
+*.zip
+
+# Personal vocabulary, backups, local settings
+/custom_vocab.json*
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
