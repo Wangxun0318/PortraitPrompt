@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XunSense 视觉提示词 V3.2。Python 3.8+，只用标准库。
+"""XunSense 视觉提示词 V3.3。Python 3.8+，只用标准库。
 运行 python3 portrait_prompt.py 启动本地服务并在浏览器中打开编辑器。
 支持参数：--host 127.0.0.1 --port 8765 --no-browser
 运行 python3 portrait_prompt.py --export portrait_prompt.html 可生成独立网页版。
@@ -36,10 +36,10 @@ GROUPS = [
             ("胸部以上", "Chest-up portrait", "Crop at mid-chest, keeping both shoulders in frame.", "three-quarters"),
             ("头肩特写", "Head-and-shoulders close-up", "Keep her chin and the tops of her shoulders in frame.", "four-fifths"),
             ("全身", "Full-length portrait", "Include her entire figure with space below her feet.", "three-quarters")]),
-        ("size", "人物占画面高度", [
+        ("size", "主体占画面高度", [
             ("随景别调整", ""), ("约 1/3", "one-third"), ("约 1/2", "one-half"),
             ("约 2/3", "two-thirds"), ("约 3/4", "three-quarters"), ("约 90%", "90%")]),
-        ("pos", "人物位置", [("右侧三分线", "right", "left"), ("居中", "", ""), ("左侧三分线", "left", "right")]),
+        ("pos", "主体位置", [("右侧三分线", "right", "left"), ("居中", "", ""), ("左侧三分线", "left", "right")]),
         ("level", "机位高度", [
             ("肩部平视", "shoulder-level view"), ("眼睛平视", "eye-level view"),
             ("略微俯拍", "slightly elevated camera angled gently downward"),
@@ -2249,21 +2249,28 @@ section .edit{font:15px/1.6 Georgia,"PingFang SC",serif;margin-top:6px;min-heigh
   .paper{padding:0 12px 12px}section .text{font-size:14px}
 }
 @media(max-width:340px){.bottom #copy svg,summary small{display:none}.bottom button{padding-inline:5px}}
+__WORKSPACE_STYLE__
 </style></head>
 <body>
 <header><div class="wrap bar">
-<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><path id="blade" d="M 10 3.35 L 19.2 10.5 L 28.95 10.5 M 23.9 4.5 L 22.35 16 L 27.3 24.2 M 30 16 L 19.2 21.5 L 14.4 29.9 M 22 28.65 L 12.8 21.5 L 3.05 21.5 M 8.1 27.5 L 9.65 16 L 4.7 7.8 M 2 16 L 12.8 10.5 L 17.6 2.1"/></svg>XunSense<b id="brandSub">视觉提示词 · V3.2</b></div>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><path id="blade" d="M 10 3.35 L 19.2 10.5 L 28.95 10.5 M 23.9 4.5 L 22.35 16 L 27.3 24.2 M 30 16 L 19.2 21.5 L 14.4 29.9 M 22 28.65 L 12.8 21.5 L 3.05 21.5 M 8.1 27.5 L 9.65 16 L 4.7 7.8 M 2 16 L 12.8 10.5 L 17.6 2.1"/></svg>XunSense<b id="brandSub">视觉提示词 · V3.3</b></div>
 <nav>
 <div class="lang-switch" role="group" aria-label="Language"><button id="langZh" type="button" aria-pressed="true">中文</button><button id="langEn" type="button" aria-pressed="false">EN</button></div>
 <button class="flat" id="reset">重置当前</button><button id="save">导出方案 JSON</button></nav>
 </div></header>
 <main class="wrap">
 <div id="compactTabs" class="tabs-bar" role="tablist"></div>
+<div class="tools">
+<button id="undo" disabled></button><button id="redo" disabled></button>
+<button id="blank"></button><button id="workspace"></button><small id="draftStatus" role="status"></small>
+<label><span id="modeLabel"></span><select id="outputMode"><option id="follow" value="auto"></option><option value="zh">中文</option><option value="en">English</option></select></label>
+</div>
 <div class="quick"><strong id="presetsTitle">镜头预设</strong><div id="presets" class="row"></div>
 <div class="combo inline" id="presetCombo"><input id="otherPresetsInput" class="combo-input pill" type="text" autocomplete="off" placeholder="更多预设" aria-label="更多预设"><div id="otherPresetsMenu" class="combo-menu" hidden></div></div>
 </div>
 <div class="layout">
 <div><div class="library bar"><div><strong id="libTitle">中文词库</strong><small id="stats"></small><small id="storage" role="status"></small></div><div class="row"><button id="browse"></button><button id="find" class="primary">搜索全部</button></div></div>
+<details id="review" hidden><summary id="reviewCount"></summary><label><input type="checkbox" id="optimize" checked><span id="optLabel"></span></label><div id="reviewList"></div></details>
 <div id="groups"></div><div class="hint" id="tip"></div>
 <details><summary><span class="no">＋</span><span id="extraSummary">补充要求</span></summary>
 <div style="padding:0 20px 15px"><label id="extraLabel">在末尾追加补充内容
@@ -2276,8 +2283,13 @@ section .edit{font:15px/1.6 Georgia,"PingFang SC",serif;margin-top:6px;min-heigh
 <div class="bar bottom"><small id="status">随选项实时更新</small><div class="row"><button id="preview" aria-controls="paper" aria-expanded="false">预览</button><button id="txt">导出 TXT</button><button id="copy" class="primary"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M4 14H3V2h10v1"/></svg><span id="copyText">复制提示词</span></button></div></div>
 </div></div></main>
 <div id="notice" role="status"></div>
+<dialog id="book" aria-labelledby="bookTitle">
+<div class="bar"><strong id="bookTitle"></strong><button id="bookClose" class="flat"></button></div>
+<div class="row"><input id="planName" maxlength="80"><button class="primary" id="pin"></button></div>
+<div class="row"><button id="pins"></button><button id="historyTab"></button><button id="wipe" class="flat"></button></div>
+<div id="records"></div></dialog>
 <dialog id="shelf" aria-label="词库">
-<div class="bar"><div class="row"><strong id="shelfTitle">中文词库</strong><small id="matches"></small></div><div class="row"><button id="csv" title="下载当前语言词表，供 Excel 或 WPS 查阅">导出词表</button><button id="done" class="flat">关闭</button></div></div>
+<div class="bar"><div class="row"><strong id="shelfTitle">中文词库</strong><small id="matches"></small></div><div class="row"><button id="stars" aria-pressed="false">★</button><button id="csv" title="下载当前语言词表，供 Excel 或 WPS 查阅">导出词表</button><button id="done" class="flat">关闭</button></div></div>
 <div class="filters">
 <input id="query" type="search" placeholder="输入关键词模糊搜索…" aria-label="搜索词条">
 <div class="combo inline" id="scopeCombo"><input id="scopeInput" class="combo-input" type="text" autocomplete="off" aria-label="选项范围"><div id="scopeMenu" class="combo-menu" hidden></div></div>
@@ -2441,7 +2453,7 @@ const CAMERA_TIPS = {
 };
 const UI = {
   zh: {
-    docTitle:'视觉提示词 · XunSense', brandSub:'视觉提示词 · V3.2', reset:'重置当前', save:'导出方案 JSON',
+    docTitle:'视觉提示词 · XunSense', brandSub:'视觉提示词 · V3.3', reset:'重置当前', save:'导出方案 JSON',
     presetsTitle:'镜头预设', morePresets:'更多预设', preview:'预览',hidePreview:'收起', libTitle:'中文词库',
     browse:n=>'场景分类 · '+n, find:'搜索全部', extraSummary:'补充要求', extraLabel:'在末尾追加补充内容',
     extraPlaceholder:'例如：保留参考图五官特征，画面通透自然。',
@@ -2467,7 +2479,7 @@ const UI = {
     sourceBuiltin:'内置', sourceCustom:'自定义', extraHeading:'补充要求'
   },
   en: {
-    docTitle:'Visual Prompt · XunSense', brandSub:'Visual Prompt · V3.2', reset:'Reset', save:'Export JSON',
+    docTitle:'Visual Prompt · XunSense', brandSub:'Visual Prompt · V3.3', reset:'Reset', save:'Export JSON',
     presetsTitle:'Camera Presets', morePresets:'More Presets', preview:'Preview',hidePreview:'Hide', libTitle:'English Vocabulary',
     browse:n=>'Scenes · '+n, find:'Search All', extraSummary:'Additional Notes', extraLabel:'Append custom notes at the end',
     extraPlaceholder:'e.g. Keep the same face as the reference image.',
@@ -2752,6 +2764,7 @@ function genericValue(k,idx,en,value){
     if(activeTab==='animal'&&['面部特写','眼部大特写'].includes(name))return en?(name==='面部特写'?'close-up of the animal’s face':'extreme close-up of the animal’s eyes'):name;
     return genericCrops[name][en?1:0];
   }
+  if(k==='grade'&&en)return value.replace(' and realistic skin tones','').replace('natural skin tones and ','').replace('amber skin tones','amber highlights');
   if(k==='type'){
     if(name==='写实杂志人像')return pair('写实杂志摄影','a photorealistic editorial photograph');
     return en?value.replace(/\bportraits?\b/gi,'image').replace(/\bher\b/g,'the subject'):
@@ -2822,13 +2835,12 @@ function generateEnSections(){
   const beach = sceneName === '日本夏日海岸';
   const customType=isCustom('type',s.type), customCrop=isCustom('crop',s.crop), customPos=isCustom('pos',s.pos);
   const customAngle=isCustom('angle',s.angle), customScene=isCustom('scene',s.scene), customApt=isCustom('aperture',s.aperture);
-  const art = !customType && s.type >= artStart;
+  const art = optimize && !customType && s.type >= artStart;
   const full = !customCrop && ['全身','环境远景','大远景'].includes(cropName);
   const tight = activeTab==='person' && !customCrop && ['面部特写','眼部大特写'].includes(cropName);
   const mode = v('scene',5) || 0, indoors = [1,4,6,8,9].includes(mode);
   const timed = !!(enVal('time') || enVal('weather') || enVal('season'));
-  const late = !isCustom('time',s.time) && s.time >= 11;
-  const night = late || (!isCustom('weather',s.weather) && s.weather >= 28 && s.weather <= 30);
+  const night = nightScene();
 
   let scene = enVal('scene');
   if(beach && (timed || ['阴天漫射光','蓝调时刻'].includes(lightName))){
@@ -2857,15 +2869,17 @@ function generateEnSections(){
     'A large diffused source creates clear modeling and soft shadows.',
     'Directional ambient light reflects the surrounding colors along the silhouette.'
   ];
-  const lighting = enVal('light')
+  const lighting = lightName==='双侧轮廓光'
+    ? 'Thin rim highlights trace both edges of the subject. Keep the lighting equipment outside the frame.'
+    : enVal('light')
     ? enVal('light').replace(/\.?$/, '.')
-    : (lightName === '不指定' ? '' : (art && !mode && !timed ? 'Golden side light traces the subject with a delicate rim.' : (night ? 'Low ambient light with a soft reflected glow.' : (timed ? 'Match the direction, intensity and color of the light to the time and surroundings.' : (lights[mode] || lights[5])))));
+    : (lightName === '不指定' ? '' : (art && !mode && !timed ? 'Golden side light traces the subject with a delicate rim.' : (night ? 'Low ambient light with a soft reflected glow.' : (timed ? 'Match the direction, intensity and color of the light to the time and surroundings.' : ((scene ? lights[mode] : lights[5]) || lights[5])))));
 
   const grades=['High-key Japanese summer color grade, elevated exposure, airy cyan-blue tones, creamy warm highlights','Warm natural tones, soft ivory whites and muted earth colors','Subtle cinematic colors, cool shadows and warm highlights','Neutral color balance with true tones and clean whites'];
   const grade = enVal('grade') || (zhRaw('grade') === '不指定' ? '' : (night ? 'Rich shadow detail with restrained highlights' : (timed && beach ? grades[3] : (grades[v('scene',6)] || ''))));
   const opticsList = art
     ? [enVal('lens') ? ('Perspective of a ' + enVal('lens')) : '', enVal('aperture') && !customApt ? v('aperture',2) : '', enVal('fg')].filter(Boolean)
-    : [enVal('lens') ? ('Shot on ' + enVal('lens')) : '', enVal('aperture'), enVal('lens') ? (lensName==='16 mm · 鱼眼'?'pronounced curvilinear distortion':'flattering natural proportions') : '', enVal('aperture') && !customApt ? v('aperture',2) : '', enVal('fg') || (scene && !tight && zhRaw('fg')==='跟随场景' ? v('scene',4) : '')].filter(Boolean);
+    : [enVal('lens') ? ('Shot on ' + enVal('lens')) : '', enVal('aperture'), enVal('lens') ? (lensName==='16 mm · 鱼眼'?'pronounced curvilinear distortion':activeTab==='person'?'flattering natural proportions':'') : '', enVal('aperture') && !customApt ? v('aperture',2) : '', enVal('fg') || (scene && !tight && zhRaw('fg')==='跟随场景' ? v('scene',4) : '')].filter(Boolean);
   const finishList = [
     /monochrome|daguerreotype/.test(enVal('type')) && !enVal('grade') ? 'Monochrome tonal range' : grade,
     enVal('texture')
@@ -2877,7 +2891,7 @@ function generateEnSections(){
   ].filter(Boolean).join(' ');
 
   const out = [];
-  const push = (h, t) => { if(t && t.trim()) out.push([h, t.trim()]); };
+  const push = (h, t) => { if(t && t.trim()) out.push([h, t.trim().replace(/(^|[.] )([a-z])/g,(_,space,c)=>space+c.toUpperCase())]); };
 
   if(activeTab === 'person'){
     const idRow = fields.identity[s.identity] || [];
@@ -3014,12 +3028,14 @@ function generateEnSections(){
 // ================= 中文提示词生成（与中文词库 100% 一致，全面兼容「不指定」） =================
 function generateZhSections(){
   const s=state;
-  const art = !isCustom('type',s.type) && s.type >= artStart;
+  const art = optimize && !isCustom('type',s.type) && s.type >= artStart;
   const tight = activeTab==='person' && !isCustom('crop',s.crop) && ['面部特写','眼部大特写'].includes(zhRaw('crop'));
   const out = [];
   const push = (h, t) => { if(t && t.trim()) out.push([h, t.trim()]); };
   const joinZh = arr => { const f = arr.filter(Boolean); return f.length ? f.join('，') + '。' : ''; };
 
+  const followSize={'one-half':'约 1/2','two-thirds':'约 2/3','three-quarters':'约 3/4','90%':'约 90%'};
+  const visibleSize=zhVal('size') || (activeTab==='person'&&zhRaw('size')==='随景别调整'?followSize[choice('crop',3)]:'');
   const envParts = joinZh([
     zhVal('scene') ? '地点位于' + zhVal('scene') : '',
     [zhVal('season'), zhVal('time')].filter(Boolean).length ? '时间为' + [zhVal('season'), zhVal('time')].filter(Boolean).join('的') : '',
@@ -3027,19 +3043,27 @@ function generateZhSections(){
     zhVal('air') ? '环境中带有' + zhVal('air') : ''
   ]);
 
-  const lightText = zhVal('light')
+  const sceneLight = ['日光从侧后方照亮海岸，环境反光柔和补光','柔和窗光与室内反射光','树荫下的斑驳日光','侧逆光与天空补光','柔光箱与反光板补光','环境自然光','柔和室内光','局部光源与深色阴影','柔和主光与轮廓光','大面积漫射光','带环境色的方向光'];
+  const timed=zhVal('time')||zhVal('season')||zhVal('weather');
+  const lightText = zhRaw('light')==='双侧轮廓光'
+    ? '主体两侧呈现细窄的轮廓高光，灯具位于画面之外。'
+    : zhVal('light')
     ? '光线采用' + zhVal('light') + '，层次自然过渡。'
-    : (zhRaw('light') === '跟随场景' ? '光线跟随当前环境与时段自然分布，明暗过渡柔和。' : '');
+    : (zhRaw('light') === '跟随场景' ? (timed?'光线跟随当前环境与时段自然分布，明暗过渡柔和。':
+        art&&!choice('scene',5)?'金色侧光勾勒柔和轮廓。':!zhVal('scene')?'环境自然光。':(sceneLight[choice('scene',5)||0]||'环境自然光')+'。') : '');
 
+  const grades=['日系高调，清透青蓝与暖色高光','自然暖色，象牙白与低饱和大地色','电影感冷调阴影与暖调高光','中性色调，还原真实色彩与干净白色'];
+  const gradeText=zhVal('grade') || (zhRaw('grade')==='跟随场景'?
+    (nightScene()?'保留暗部细节并控制高光':timed&&zhRaw('scene')==='日本夏日海岸'?grades[3]:grades[choice('scene',6)]||''):'');
   const camParts = joinZh(art
-    ? [zhVal('lens') ? '参考' + zhVal('lens') + '透视' : '', zhVal('grade') ? '色彩风格为' + zhVal('grade') : '', zhVal('texture') ? '质感呈现' + zhVal('texture') : '', zhVal('fg') ? '前景点缀' + zhVal('fg') : '', zhVal('focus') ? '画面重点为' + zhVal('focus') : '']
-    : [zhVal('lens') ? '使用' + zhVal('lens') + '拍摄' : '', zhVal('aperture'), zhVal('fg') ? '前景为' + zhVal('fg') : '', zhVal('grade') ? '色调为' + zhVal('grade') : '', zhVal('texture') ? '成像质感为' + zhVal('texture') : '', zhVal('focus') ? '对焦与快门采用' + zhVal('focus') : '']);
+    ? [zhVal('lens') ? '参考' + zhVal('lens') + '透视' : '', gradeText ? '色彩风格为' + gradeText : '', zhVal('texture') ? '质感呈现' + zhVal('texture') : '', zhVal('fg') ? '前景点缀' + zhVal('fg') : '', zhVal('focus') ? '画面重点为' + zhVal('focus') : '']
+    : [zhVal('lens') ? '使用' + zhVal('lens') + '拍摄' : '', zhVal('aperture'), zhVal('fg') ? '前景为' + zhVal('fg') : '', gradeText ? '色调为' + gradeText : '', zhVal('texture') ? '成像质感为' + zhVal('texture') : '', zhVal('focus') ? '对焦与快门采用' + zhVal('focus') : '']);
 
   if(activeTab === 'person'){
     const comp = joinZh([
       [zhVal('crop'), zhVal('level'), zhVal('angle')].filter(Boolean).join('，'),
       zhVal('pos') ? '人物位于画面' + zhVal('pos') : '',
-      zhVal('size') ? '人物高度占画面' + zhVal('size') : '',
+      visibleSize ? '人物高度占画面' + visibleSize : '',
       zhVal('ratio') ? '画幅比例 ' + zhVal('ratio') : '',
       zhVal('layout') ? '采用' + zhVal('layout') + '构图' : ''
     ]);
@@ -3135,8 +3159,12 @@ function generateZhSections(){
   return out;
 }
 
+__RULES__
 function generateSections(){
-  return lang === 'zh' ? generateZhSections() : generateEnSections();
+  const selected=state;
+  state=checkPlan().effective;
+  try{return outputLang()==='zh'?generateZhSections():generateEnSections();}
+  finally{state=selected;}
 }
 function generate(){
   return generateSections().map(x => x[1]);
@@ -3156,14 +3184,15 @@ function contentSections(){
   return generateSections().map(([title, text], i) => [title, overrides[title] ?? text]);
 }
 function promptText(){
-  const lines = contentSections().map(([title, text]) => title + (lang === 'zh' ? '：\n' : ':\n') + text);
-  if(extra.trim()) lines.push(T('extraHeading') + (lang === 'zh' ? '：\n' : ':\n') + extra.trim());
+  const lines = contentSections().map(([title, text]) => title + (outputLang() === 'zh' ? '：\n' : ':\n') + text);
+  if(extra.trim()) lines.push(outputString('extraHeading') + (outputLang() === 'zh' ? '：\n' : ':\n') + extra.trim());
   return lines.join('\n\n');
 }
 function counts(){
   const n = generateSections().filter(([title])=>title in overrides).length;
   const txt = promptText();
-  $('count').textContent = lang === 'zh' ? T('chars', txt.replace(/\s+/g, '').length) : T('words', txt.split(/\s+/).length);
+  $('copy').disabled=$('txt').disabled=!txt.trim();
+  $('count').textContent = outputLang() === 'zh' ? T('chars', txt.replace(/\s+/g, '').length) : T('words', txt.trim()?txt.trim().split(/\s+/).length:0);
   $('status').textContent = n ? T('statusManual', n) : T('statusLive');
 }
 
@@ -3172,10 +3201,10 @@ function renderPaper(){
   paper.replaceChildren();
   const secs = contentSections();
   const baseLen = secs.length;
-  if(extra.trim()) secs.push([T('extraHeading'), extra.trim()]);
+  if(extra.trim()) secs.push([outputString('extraHeading'), extra.trim()]);
   secs.forEach(([title, part], i) => {
     const section=node('section'), header=node('div',undefined,'bar'), actions=node('div',undefined,'row');
-    header.append(node('h2', title + (lang === 'zh' ? '：' : ':')), actions);
+    header.append(node('h2', title + (outputLang() === 'zh' ? '：' : ':')), actions);
     section.append(header); paper.append(section);
     if(title in overrides){
       actions.append(node('span', T('manualTag'), 'manual'), button(T('restore'), async () => {
@@ -3184,12 +3213,13 @@ function renderPaper(){
     }
     if(draft === i){
       const area=node('textarea', undefined, 'edit'); area.value=part;
+      area.oninput=()=>persist('pending',{title,text:area.value,tab:activeTab,language:outputLang()});
       area.setAttribute('aria-label', title); area.rows=Math.max(4, Math.min(11, Math.ceil(part.length / 45)));
-      actions.replaceChildren(button(T('cancel'), () => { draft=null; renderPaper(); }), button(T('apply'), () => {
+      actions.replaceChildren(button(T('cancel'), () => { draft=null;persist('pending',null); renderPaper(); }), button(T('apply'), () => {
         const value = area.value.trim();
         if(!value){ notify(T('editEmpty')); return; }
         if(value === generate()[i]) delete overrides[title]; else overrides[title] = value;
-        draft = null; refresh();
+        draft = null;persist('pending',null); refresh();
       }, 'primary'));
       section.append(area); area.focus({ preventScroll: true });
     } else {
@@ -3378,7 +3408,7 @@ function openComboMenu(k, selectAll = false){
 // 手写段落按主体和标题保存，避免可选段落增减时按序号错位。
 const manualByTab = new Map();
 const notes = new Map();
-const notesKey = () => lang + '/' + activeTab;
+const notesKey = () => outputLang() + '/' + activeTab;
 function switchTab(tabId){
   if(!ready() || activeTab===tabId || !SUBJECT_TABS.some(t=>t.id===tabId))return;
   closeAnyCombo();
@@ -3470,31 +3500,15 @@ function refresh(){
   }
   updatePreset();
 
+  showChecks();updateTools();
+  $('paper').setAttribute('data-empty',tr('选择一个选项，或填写补充要求。','Choose an option or add a note.'));
   const hints = [];
   if(!allFieldDefs.some(d=>d.tab===activeTab&&state[d.key]))hints.push(lang==='zh'?'当前主体尚未设置，请在「图片主体」中选择内容。':'Choose details in the active subject tab.');
 
-  if(placementConflict())hints.push(lang==='zh'?'物品位置以「画面与构图」为准，已略去冲突的陈列位置。':'Framing takes priority over conflicting placement.');
-
-  if(activeTab === 'person'){
-    const tightCrop = !isCustom('crop',state.crop) && ['面部特写','眼部大特写'].includes(zhRaw('crop'));
-    if(lang === 'zh'){
-      if(zhRaw('face')==='参考图 · 保留五官')hints.push('使用参考图时，请在生图平台同时上传照片。');
-      if(zhRaw('hand')==='扶帽 · 无帽时拨发'&&(!state.hat||zhRaw('hat')==='不戴帽子')&&!tightCrop)hints.push('未戴帽子，扶帽动作已换成拨发。');
-      if(hiddenHand(state))hints.push('当前景别看不到所选动作，已略去手部描述。');
-      if(!isCustom('type',state.type)&&state.type>=artStart&&state.lens)hints.push('插画模式会将已选镜头作为透视参考。');
-      if(tightCrop)hints.push('极近景只保留面部裁切，服装和手势不会入镜。');
-      if(zhRaw('gaze')==='轻闭双眼'&&zhVal('iris'))hints.push('闭眼时已略去虹膜颜色。');
-    } else {
-      if(zhRaw('face')==='参考图 · 保留五官')hints.push('Upload your reference photo in your image generator when using facial reference.');
-      if(zhRaw('hand')==='扶帽 · 无帽时拨发'&&(!state.hat||zhRaw('hat')==='不戴帽子')&&!tightCrop)hints.push('No hat selected; hand gesture switched to tucking hair.');
-      if(hiddenHand(state))hints.push('Selected hand gesture is outside the current crop and omitted.');
-      if(!isCustom('type',state.type)&&state.type>=artStart&&state.lens)hints.push('In illustration mode, the lens guides perspective.');
-      if(tightCrop)hints.push('Tight facial crop omits wardrobe and hand gestures.');
-      if(zhRaw('gaze')==='轻闭双眼'&&zhVal('iris'))hints.push('Iris color omitted while eyes are closed.');
-    }
-  }
+  if(activeTab==='person' && zhRaw('face')==='参考图 · 保留五官')
+    hints.push(tr('请在生图平台上传参考图。','Upload the reference at generation time.'));
   $('tip').textContent = hints.join(' ');
-  renderPaper();
+  renderPaper();checkpoint();
 }
 
 const shelf = $('shelf'), query = $('query');
@@ -3537,7 +3551,10 @@ function displayMatches(){
   $('catCombo').hidden = !scenesOnly;
   const q = query.value.trim();
   const cat = buildCatalogue(lang);
+  $('stars').textContent=tr('★ 收藏','★ Starred');
+  $('stars').setAttribute('aria-pressed',String(onlyStars));
   const rows = cat
+    .filter(r=>!onlyStars||starred.has(starKey(r)))
     .filter(r => (!scopeVal || scopeVal === r.key) && (!scenesOnly || !catVal || r.rawTag === catVal))
     .map(r => ({ ...r, score: q ? Math.max(fuzzyScore(r.text, q), fuzzyScore(r.label + ' ' + r.tag + ' ' + r.group, q) * 0.6) : 1 }))
     .filter(r => r.score > 0)
@@ -3546,7 +3563,7 @@ function displayMatches(){
   const results = $('results');
   results.replaceChildren();
   results.scrollTop = 0;
-  if(!rows.length){ results.append(node('p', T('noModalMatch'), 'hint')); return; }
+  if(!rows.length){ results.append(node('p', onlyStars?tr('没有匹配的收藏词条。点击 ☆ 收藏词条。','No starred matches. Click ☆ to save terms.'):T('noModalMatch'), 'hint')); return; }
   let cursor = 0;
   function page(){
     const pageEnd = Math.min(cursor + 60, rows.length);
@@ -3570,7 +3587,7 @@ function displayMatches(){
       if(r.custom) title.append(node('span', T('customTag'), 'tag-custom'));
       if(state[r.key] === r.index) title.append(node('small', T('selected'), 'on'));
       body.append(title);
-      item.append(body);
+      item.append(body);addStar(item,r);
       if(r.custom){
         const del = button('×', e => { e.stopPropagation(); deleteCustomOption(r.key, r.index); }, 'flat');
         del.title = lang === 'zh' ? '删除自定义词条' : 'Delete custom term';
@@ -3588,7 +3605,7 @@ function displayMatches(){
 
 function lookup(key = ''){
   if(!ready()) return;
-  scopeVal = key; catVal = ''; query.value = '';
+  onlyStars=false;scopeVal = key; catVal = ''; query.value = '';
   auxCombos.scope.sync(); auxCombos.category.sync();
   displayMatches(); shelf.showModal(); query.focus();
 }
@@ -3832,7 +3849,7 @@ $('browse').onclick = () => lookup('scene');
 $('csv').onclick = () => download(wordTable(), 'text/csv;charset=utf-8', 'csv');
 $('done').onclick = () => shelf.close();
 query.oninput = displayMatches;
-$('extra').oninput = () => { extra = $('extra').value; if(draft === null) refresh(); else counts(); };
+$('extra').oninput = () => { extra = $('extra').value; if(draft === null)renderPaper();else counts();checkpoint(true); };
 $('reset').onclick = resetActive;
 let previewOpen=false;
 function updatePreview(){
@@ -3865,27 +3882,28 @@ function download(text, type, ext){
 }
 function exportPlan(){
   // 使用可读词条，导出仅含公共参数和当前主体。未指定的字段也明确记录。
-  const selections={};
+  const selections={},plan=checkPlan();
   for(const d of allFieldDefs){
     const k=d.key;
     if(d.tab&&d.tab!==activeTab)continue;
     const i=state[k], custom=getCustomInfo(k,i);
-    selections[k]={label:fieldLabel(k,d.zh),value:getOptionLabel(k,i),specified:i!==0,
+    selections[k]={label:fieldLabel(k,d.zh),value:getOptionLabel(k,i),specified:i!==0,outputValue:getOptionLabel(k,plan.effective[k],outputLang()),
       source:custom?'custom':'builtin',...(custom?{id:custom.id}:{})};
   }
   const presetName=Object.keys(presets).find(n=>matchesPreset(presets[n]));
-  return {format:'xunsense-prompt-3.2',language:lang,activeTab,subject:tabLabel(activeTab),
+  return {format:'xunsense-prompt-3.3',language:outputLang(),uiLanguage:lang,autoOptimize:optimize,adjustments:plan.changes,activeTab,subject:tabLabel(activeTab),
     preset:presetName?presetLabel(presetName):null,selections,
     sections:contentSections().map(([title,text])=>({title,text,edited:title in overrides})),
     extra,prompt:promptText()};
 }
 $('save').onclick=()=>{
-  if(ready())download(JSON.stringify(exportPlan(),null,2),'application/json','json');
+  if(ready()){download(JSON.stringify(exportPlan(),null,2),'application/json','json');recordUse(capture());}
 };
-$('txt').onclick=()=>{if(ready())download(promptText(),'text/plain;charset=utf-8','txt');};
+$('txt').onclick=()=>{if(ready()&&promptText()){download(promptText(),'text/plain;charset=utf-8','txt');recordUse(capture());}};
 $('copy').onclick = async () => {
   if(!ready()) return;
-  const text = promptText();
+  const item=capture(), text=item.prompt;
+  if(!text)return;
   try{ await navigator.clipboard.writeText(text); }
   catch{
     const area = node('textarea'); area.value = text; area.style.cssText = 'position:fixed;left:-9999px;top:0';
@@ -3898,12 +3916,13 @@ $('copy').onclick = async () => {
       modal.onclose = () => modal.remove(); document.body.append(modal); modal.showModal(); box.select(); return;
     }
   }
-  notify(T('copyDone'));
+  recordUse(item);notify(T('copyDone'));
 };
 
+__WORKSPACE__
 (async () => {
   await loadCustomVocab();
-  applyLanguage(lang);
+  startWorkspace();
 })();
 </script></body></html>"""
 
@@ -3916,7 +3935,12 @@ def build_html(*, has_api: bool = False):
             if key not in sizes or not 0 <= value < sizes[key]:
                 raise ValueError(f"预设选项无效 {key}={value}")
     data = json.dumps([GROUPS, EXTRA_TABS, PRESETS, TAGS, ART_START, PRESET_EN], ensure_ascii=False).replace("<", r"\u003c")
-    return PAGE.replace("__HAS_API__", json.dumps(has_api)).replace("__DATA__", data)
+    web = Path(__file__).resolve().parent / "web"
+    return (PAGE.replace("__HAS_API__", json.dumps(has_api))
+            .replace("__WORKSPACE_STYLE__", (web / "workspace.css").read_text(encoding="utf-8"))
+            .replace("__RULES__", (web / "rules.js").read_text(encoding="utf-8"))
+            .replace("__WORKSPACE__", (web / "workspace.js").read_text(encoding="utf-8"))
+            .replace("__DATA__", data))
 
 
 class VocabStore:
@@ -4043,7 +4067,7 @@ def make_handler(html_bytes: bytes, store: VocabStore):
                 except (ValueError, OSError):
                     self._send_json(500, {"error": "Vocabulary unavailable. Check the data file and backup."})
             elif path == "/api/health":
-                self._send_json(200, {"status": "ok", "version": "3.2"})
+                self._send_json(200, {"status": "ok", "version": "3.3"})
             else:
                 self.send_error(404)
 
@@ -4098,7 +4122,7 @@ def start_server(host: str, port: int, data_file: Path, open_browser: bool):
     url = f"http://{display_host}:{chosen_port}"
     if port and chosen_port != port:
         print(f"端口 {port} 已占用，改用 {chosen_port}。请在新页面中编辑词库。")
-    print(f"XunSense 视觉提示词 V3.2 已启动 {url}")
+    print(f"XunSense 视觉提示词 V3.3 已启动 {url}")
     print(f"自定义词库文件: {data_file}")
     print("按 Ctrl+C 停止服务")
     if open_browser:
